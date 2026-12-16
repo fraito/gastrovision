@@ -42,7 +42,7 @@ def create_app(db_path=None):
         body=request.get_json(silent=True) or {}; with_db(lambda db:adjust_stock(db,iid,body.get('stock',''))); return jsonify(ok=True)
     @app.get('/api/plan')
     def plan():
-        return jsonify(with_db(lambda db:Forecast(db).plan(request.args.get('inicio',''),request.args.get('fin',''),request.args.get('margen',0))))
+        return jsonify(with_db(lambda db:Forecast(db).plan(request.args.get('inicio',''),request.args.get('fin',''),request.args.get('margen',0),request.args.get('escenario','stock'))))
     @app.get('/api/validation')
     def validation(): return jsonify(with_db(lambda db:Forecast(db).backtest()))
     @app.get('/api/export/forecast')

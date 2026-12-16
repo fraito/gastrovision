@@ -33,7 +33,8 @@ class Forecast:
     def predict_day(self,day,training_end):
         dates,method=self.comparable(day,training_end)
         return [{'fecha':day,'id_ingrediente':r['id_ingrediente'],'demanda_prevista':round(mean(self.actual.get((d,r['id_ingrediente']),0) for d in dates),3) if dates else 0,'metodo':method,'observaciones':len(dates)} for r in self.ingredients]
-    def plan(self,start,end,margin=0):
+    def plan(self,start,end,margin=0,scenario="stock"):
+        if scenario not in ("stock","sin_stock"): raise ValueError("Escenario de stock no válido")
         a,b=parse_date(start),parse_date(end)
         if a>b or start<=self.meta['corte'] or end>self.meta['fin']: raise ValueError('El intervalo debe estar después del corte histórico y dentro del calendario')
         margin=float(margin)
@@ -44,11 +45,12 @@ class Forecast:
         result=[]
         for r in self.ingredients:
             iid=r['id_ingrediente']; demand=sum(Decimal(str(p['demanda_prevista'])) for p in predictions if p['id_ingrediente']==iid)
-            need=max(Decimal(0),demand*(1+Decimal(str(margin))/100)-Decimal(str(r['stock_utilizable'])))
+            stock=0 if scenario=='sin_stock' else r['stock_utilizable']
+            need=max(Decimal(0),demand*(1+Decimal(str(margin))/100)-Decimal(str(stock)))
             buy=need.quantize(Decimal('1' if r['unidad']=='ud' else '0.001'),rounding=ROUND_CEILING)
             cost=(buy*Decimal(str(r['coste_unitario']))).quantize(Decimal('0.01'))
-            result.append({**r,'demanda':float(demand),'compra':float(buy),'coste_estimado':float(cost)})
-        return {'inicio':start,'fin':end,'margen':margin,'dias':len(days),'filas':result,'prevision':predictions,'coste_total':round(sum(r['coste_estimado'] for r in result),2)}
+            result.append({**r,'stock_planificado':stock,'demanda':float(demand),'compra':float(buy),'coste_estimado':float(cost)})
+        return {'inicio':start,'fin':end,'margen':margin,'escenario':scenario,'dias':len(days),'filas':result,'prevision':predictions,'coste_total':round(sum(r['coste_estimado'] for r in result),2)}
     def backtest(self):
         days=[d for d,r in self.cal.items() if d<=self.meta['corte'] and r['abierto']]
         if len(days)<2: return {'dias':0,'filas':[],'aviso':'No hay días suficientes para reservar validación.'}

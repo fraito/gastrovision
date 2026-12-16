@@ -1,8 +1,15 @@
-# GastroVision Web · MVP 0.1
+# GastroVision Web · MVP 0.2
 
 **Anticipa la demanda. Optimiza tus compras.**
 
 Prototipo académico local. Datos sintéticos. Web comercial y espacio de trabajo operativo. No se realizan transformaciones de Pentaho en la aplicación.
+
+## Novedades v0.2
+
+- Simulación de stock cero desde el planificador, sin modificar SQLite. El CSV de compra simulado se identifica mediante su nombre; la previsión de demanda no cambia.
+- Gráfico diario para intervalos de hasta 60 días y mensual para periodos mayores, con consulta de valores mediante clic o teclado.
+- Acceso directo al planificador desde la portada e impresión de la lista.
+- Sin dependencias nuevas ni cambios en el contrato CSV.
 
 ## Inicio rápido
 

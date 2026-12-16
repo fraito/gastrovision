@@ -37,6 +37,15 @@ class CoreTests(unittest.TestCase):
         db=self.db();adjust_stock(db,1,'0.2');adjust_stock(db,2,'0.1');adjust_stock(db,3,'0')
         p=Forecast(db).plan('2026-11-30','2026-11-30',10);rows={r['id_ingrediente']:r for r in p['filas']}
         self.assertEqual([rows[i]['compra'] for i in [1,2,3]],[.57,.34,3]);self.assertEqual(p['coste_total'],6.11)
+    def test_simulation_does_not_change_stock(self):
+        db=self.db(); f=Forecast(db)
+        regular=f.plan('2026-11-30','2026-11-30'); simulated=f.plan('2026-11-30','2026-11-30',0,'sin_stock')
+        self.assertEqual(regular['prevision'],simulated['prevision'])
+        self.assertEqual(regular['coste_total'],0)
+        self.assertEqual(simulated['coste_total'],6.54)
+        self.assertTrue(all(r['stock_planificado']==0 for r in simulated['filas']))
+        self.assertEqual(Forecast(db).plan('2026-11-30','2026-11-30')['coste_total'],0)
+        with self.assertRaises(ValueError): f.plan('2026-11-30','2026-11-30',0,'bad')
     def test_stock_once_and_closed_day(self):
         files={**self.files,'calendario.csv':self.files['calendario.csv']+b'2026-12-01;2;12;0;;baja;1\n2026-12-02;3;12;0;;baja;0\n'}
         import_files(self.path,files,'ejemplo');db=self.db();adjust_stock(db,1,'0.5')
@@ -67,6 +76,11 @@ class FlaskTests(unittest.TestCase):
     def test_plan_and_csv(self):
         q='?inicio=2026-11-30&fin=2026-11-30';r=self.client.get('/api/plan'+q);self.assertEqual(r.status_code,200);self.assertEqual(r.json['coste_total'],0)
         f=self.client.get('/api/export/forecast'+q);self.assertEqual(f.status_code,200);self.assertIn(b'fecha;id_ingrediente;demanda_prevista',f.data);self.assertEqual(self.client.get('/api/plan?inicio=no&fin=no').status_code,400)
+    def test_simulation_route(self):
+        q='?inicio=2026-11-30&fin=2026-11-30'
+        self.assertEqual(self.client.get('/api/plan'+q+'&escenario=sin_stock').json['coste_total'],6.54)
+        self.assertEqual(self.client.get('/api/plan'+q).json['coste_total'],0)
+        self.assertEqual(self.client.get('/api/plan'+q+'&escenario=bad').status_code,400)
     def test_upload_and_adjust(self):
         r=self.client.post('/api/import',data={'modo':'definitivos','archivos':[(io.BytesIO(v),k) for k,v in demo_files().items()]},content_type='multipart/form-data');self.assertEqual(r.status_code,200);self.assertEqual(self.client.get('/api/meta').json['modo'],'definitivos');self.assertEqual(self.client.post('/api/inventory/1',json={'stock':'0.2'}).status_code,200);self.assertEqual(self.client.post('/api/demo').status_code,200)
 
