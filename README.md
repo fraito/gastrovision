@@ -1,8 +1,15 @@
-# GastroVision Web · MVP 0.2
+# GastroVision Web · MVP 0.3
 
 **Anticipa la demanda. Optimiza tus compras.**
 
 Prototipo académico local. Datos sintéticos. Web comercial y espacio de trabajo operativo. No se realizan transformaciones de Pentaho en la aplicación.
+
+## Novedades v0.3
+
+- Identidad provisional renovada con símbolo SVG local y favicon.
+- Portada con vista ilustrativa del planificador, basada en el ejemplo (no datos en directo).
+- Mejor jerarquía visual de indicadores, formularios, navegación y tablas.
+- Sin cambios en el backend ni en los CSV.
 
 ## Novedades v0.2
 
@@ -66,7 +73,7 @@ GastroVision_Web/
 1. Abre la web comercial y pulsa Abrir demo. Comprueba la etiqueta «Datos de ejemplo». Los valores esperados del histórico 23–29/11/2026 son ventas 289 €, compras 97,50 €, merma 0,24 € y 29 platos.
 2. En Carta y recetas, enseña la hamburguesa y las patatas fritas. En Ventas, filtra los días. En Aprovisionamiento, compara compras y consumo por ingrediente; no mezcles unidades.
 3. En Planificador, selecciona 30/11/2026 con margen 0 %. La demanda prevista es patatas 0,7 kg, carne 0,4 kg y pan 2 ud. El stock del kit basta: compra 0 y coste 0 €.
-4. Para mostrar una compra no nula, **simula** stock utilizable diferente en Inventario: patatas 0,2 kg, carne 0,1 kg y pan 0 ud. Guarda cada valor y vuelve al planificador. Con margen 10 %, recomienda 0,57 kg, 0,34 kg y 3 ud; coste estimado 6,11 €. No se trata de nuevas existencias observadas ni de un resultado económico real. El stock original sigue visible.
+4. Para mostrar una compra no nula, selecciona **Simular stock cero** en el planificador con margen 0 % y pulsa Calcular recomendación: 0,7 kg, 0,4 kg y 2 ud, coste 6,54 €. No modifica SQLite. El resultado es una simulación, no una compra real.
 5. Edita cantidades, comprueba el total y exporta `lista_compra.csv`. Exporta también `prevision_demanda.csv` para Power BI (la demanda no cambia con el stock ni con el margen).
 6. Visita Previsión e informes: la validación del ejemplo solo tiene un día abierto de prueba. No utilizar el MAE como garantía de precisión real.
 7. Restablece el ejemplo en Importar datos si necesitas volver al estado inicial.
@@ -105,6 +112,6 @@ En Windows, después de instalar Flask:
 
 Linux/macOS: `.venv/bin/python -m unittest discover -s tests -v`.
 
-En el entorno de creación: 13 pruebas de núcleo ejecutadas y aprobadas; 3 pruebas de Flask omitidas porque Flask no estaba instalado y el gestor de paquetes no pudo descargarlo. Sintaxis Python y JavaScript comprobada. No se ha ejecutado el servidor Flask ni probado la interfaz en navegador conectado al backend en este entorno. Ejecutar las tres pruebas HTTP y ensayar la UI en el ordenador de la presentación antes de darla por terminada. Los resultados de la ejecución están en PRUEBAS.txt.
+En el entorno de creación de v0.3: 14 pruebas de núcleo aprobadas y 4 pruebas HTTP omitidas (Flask no disponible). Sintaxis JavaScript comprobada. Portada, dashboard, simulación de stock cero y menú móvil comprobados en Chromium con respuestas de prueba generadas por el núcleo Python y los CSV del kit, sin servidor Flask. La integración HTTP debe verificarse localmente. La v0.2 fue aceptada por el responsable técnico en su equipo; v0.3 requiere su comprobación final.
 
 Siguientes prioridades: comprobar Flask/HTTP localmente, cargar archivos definitivos del equipo, ejecutar previsión sobre el periodo final, exportar CSV y contrastarlo con Power BI, confirmar identidad y ensayar con copias locales.
