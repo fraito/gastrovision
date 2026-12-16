@@ -1,0 +1,35 @@
+GASTROVISION — Contrato de datos v0.1 (acordar hoy)
+Formato: CSV UTF-8, separador ;, decimal con punto, cabecera exacta, fechas AAAA-MM-DD, horas HH:mm, IDs enteros positivos, booleanos 0/1, sin separadores de miles. Texto entre comillas si contiene ;. Cantidades en la unidad de ingredientes: kg, l o ud. No mezclar gramos con kg. Los precios son EUR, con criterio fiscal uniforme y documentado.
+DATOS ORIGINALES (responsable Pentaho)
+platos.csv: id_plato;nombre;categoria;precio
+  Una fila por plato. Precio de carta >=0.
+ingredientes.csv: id_ingrediente;nombre;unidad;coste_unitario
+  Una fila por ingrediente. Coste de referencia por unidad.
+recetas.csv: id_plato;id_ingrediente;cantidad
+  Una fila por pareja plato-ingrediente. Cantidad por ración en unidad base.
+tickets.csv: id_ticket;fecha;hora;importe
+  Una fila por ticket. Importe = suma de cantidades x precios de sus líneas.
+detalle_tickets.csv: id_linea;id_ticket;id_plato;cantidad;precio_unitario
+  Una fila por línea. Cantidad de platos enteros positivos.
+compras.csv: id_compra;fecha;id_ingrediente;cantidad;coste_unitario
+  Una fila por línea de compra, coste por unidad base.
+inventario.csv: id_ingrediente;stock_actual;fecha_actualizacion
+  Una fila por ingrediente; stock utilizable al cierre del 09/12/2026 en datos finales. Documentar la existencia inicial usada por el generador y mantener el balance compras - consumo - desperdicio + stock inicial = stock final. No generar stock negativo.
+desperdicios.csv: id_desperdicio;fecha;id_ingrediente;cantidad;motivo
+  Una fila por merma no incluida en el consumo teórico de recetas.
+calendario.csv: fecha;dia_semana;mes;festivo;evento;temporada;abierto
+  Una fila por fecha, lunes=1 y domingo=7, mes=1..12. Festivo y abierto 0/1; evento vacío si no hay. Calendario de Málaga, verificar fechas reales o documentar simulación.
+Periodo propuesto definitivo: histórico 01/01/2025–09/12/2026; calendario hasta 31/01/2027. Generar datos con más demanda fines de semana, temporadas y eventos. No inventar compradores ni información personal.
+SALIDAS PENTAHO (04_Pentaho; misma versión para todos)
+ventas_diarias.csv: fecha;id_plato;unidades_vendidas;importe_ventas
+consumo_diario.csv: fecha;id_ingrediente;cantidad_consumida
+compras_diarias.csv: fecha;id_ingrediente;cantidad_comprada;coste_compras
+desperdicio_diario.csv: fecha;id_ingrediente;cantidad_desperdiciada;coste_desperdicio
+  Coste desperdicio = cantidad x coste_unitario de referencia en ingredientes (estimación).
+  Una fila por fecha y entidad en cada salida. Agrupar, no duplicar claves. Se admiten salidas dispersas: la previsión completará con ceros los días abiertos sin ventas. El calendario distingue días cerrados. No sumar importes de cabecera de ticket después del join con líneas/recetas.
+SALIDA PYTHON (05_Web; responsable técnico)
+prevision_demanda.csv: fecha;id_ingrediente;demanda_prevista
+  Una fila por fecha futura e ingrediente. Calcular con históricos y calendario; media de días comparables, ajuste festivo solo cuando haya datos suficientes, cero si cerrado. Documentar fallback. Exportar las mismas previsiones que usa la web. Para varios días, sumar demanda del horizonte y restar stock una sola vez (asumiendo compra inmediata y sin recepciones intermedias). Compra recomendada = max(0, demanda - stock utilizable); ud se redondea hacia arriba.
+  Validación: reservar un periodo histórico, predecirlo con fechas anteriores y comparar error en unidades por ingrediente. No mezclar kg, l y unidades en un total físico.
+DIMENSIONES COMUNES: Power BI y web usarán ingredientes.csv, platos.csv, calendario.csv, inventario.csv y salidas analíticas. Claves de fecha e ID comunes. Actualizar manualmente después de recibir una versión nueva.
+EJEMPLO: 2 hamburguesas x 0.250 kg patata + 1 ración patatas x 0.200 kg = 0.700 kg de patatas. La carpeta ejemplo contiene datos de prueba con un periodo distinto al definitivo, y salidas esperadas, no ejecutadas en Pentaho.

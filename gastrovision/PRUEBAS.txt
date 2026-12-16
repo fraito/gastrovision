@@ -1,0 +1,23 @@
+test_duplicates (test_core.CoreTests.test_duplicates) ... ok
+test_failed_import_preserves (test_core.CoreTests.test_failed_import_preserves) ... ok
+test_forecast_matches_example (test_core.CoreTests.test_forecast_matches_example) ... ok
+test_import_counts_and_totals (test_core.CoreTests.test_import_counts_and_totals) ... ok
+test_invalid_date (test_core.CoreTests.test_invalid_date) ... ok
+test_invalid_fk (test_core.CoreTests.test_invalid_fk) ... ok
+test_margin_and_rounding (test_core.CoreTests.test_margin_and_rounding) ... ok
+test_missing_open_consumption_is_zero (test_core.CoreTests.test_missing_open_consumption_is_zero) ... ok
+test_optional_recipes_and_required_files (test_core.CoreTests.test_optional_recipes_and_required_files) ... ok
+test_repeat_import (test_core.CoreTests.test_repeat_import) ... ok
+test_stock_once_and_closed_day (test_core.CoreTests.test_stock_once_and_closed_day) ... ok
+test_stock_reset_after_reimport (test_core.CoreTests.test_stock_reset_after_reimport) ... ok
+test_temporal_validation (test_core.CoreTests.test_temporal_validation) ... ok
+test_plan_and_csv (test_core.FlaskTests.test_plan_and_csv) ... skipped 'Flask no instalado; requiere pip install -r requirements.txt'
+test_routes (test_core.FlaskTests.test_routes) ... skipped 'Flask no instalado; requiere pip install -r requirements.txt'
+test_upload_and_adjust (test_core.FlaskTests.test_upload_and_adjust) ... skipped 'Flask no instalado; requiere pip install -r requirements.txt'
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.108s
+
+OK (skipped=3)
+
+Verificación adicional: node --check static/app.js y python -m compileall -q app.py gastrovision tests completadas sin errores.
