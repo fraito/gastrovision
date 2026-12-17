@@ -101,9 +101,9 @@ def validate(files):
     return rows,cutoff,warnings
 
 def import_files(path,files,mode):
-    if mode not in ('ejemplo','definitivos'): raise ValueError('Origen de datos no válido')
+    if mode not in ('ejemplo','prevalidacion','definitivos'): raise ValueError('Origen de datos no válido')
     rows,cutoff,warnings=validate(files)
-    if mode=='definitivos' and (cutoff!='2026-12-09' or min(r['fecha'] for r in rows['calendario'])!='2025-01-01' or max(r['fecha'] for r in rows['calendario'])!='2027-01-31'):
+    if mode in ('prevalidacion','definitivos') and (cutoff!='2026-12-09' or min(r['fecha'] for r in rows['calendario'])!='2025-01-01' or max(r['fecha'] for r in rows['calendario'])!='2027-01-31'):
         warnings.append('Periodo distinto del definitivo propuesto en el contrato; confirma la versión con el equipo.')
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
     db=connect(path)

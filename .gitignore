@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 instance/
 .env
+
+# Entregas compartidas en Drive, no en el repositorio de código.
+data/prevalidacion/
+exports/

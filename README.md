@@ -115,3 +115,20 @@ Linux/macOS: `.venv/bin/python -m unittest discover -s tests -v`.
 En el entorno de creación de v0.3: 14 pruebas de núcleo aprobadas y 4 pruebas HTTP omitidas (Flask no disponible). Sintaxis JavaScript comprobada. Portada, dashboard, simulación de stock cero y menú móvil comprobados en Chromium con respuestas de prueba generadas por el núcleo Python y los CSV del kit, sin servidor Flask. La integración HTTP debe verificarse localmente. La v0.2 fue aceptada por el responsable técnico en su equipo; v0.3 requiere su comprobación final.
 
 Siguientes prioridades: comprobar Flask/HTTP localmente, cargar archivos definitivos del equipo, ejecutar previsión sobre el periodo final, exportar CSV y contrastarlo con Power BI, confirmar identidad y ensayar con copias locales.
+
+## v0.4 — histórico de prevalidación (Pentaho pendiente)
+
+La entrega `GastroVision_Historicos_Prevalidacion.zip` contiene nueve CSV compatibles con el contrato v0.1. No son resultados certificados de una ejecución real de Spoon. Conservar su procedencia y no confundirlos con las futuras salidas ETL.
+
+1. Detener Flask con Ctrl+C. Desde la raíz en Windows, con `.venv` activo, extraer los nueve CSV a `data/prevalidacion/` (la actualización v0.4 ya los incluye).
+2. Ejecutar `python scripts/integrate_prevalidation.py`. Usa la misma ruta SQLite que Flask (por defecto `instance/gastrovision.sqlite`; respeta `GASTROVISION_DB`). Requiere que exista la base anterior. Valida en una base temporal, hace copia SQLite con fecha en `instance/backups/` (o junto a la base personalizada), reemplaza transaccionalmente la base activa y verifica todos los registros. Los ajustes anteriores se conservan solamente en la copia. No ejecutar con Flask activo.
+3. Ejecutar `python scripts/integrate_prevalidation.py --verify-only` antes de ajustar stock. Comprueba datos y exportación sin cambiar la base.
+4. Ejecutar `python -m unittest discover -s tests -v`; después `python app.py`. En `/app`, verificar origen Prevalidación, ventas 173.012,50 EUR, compras 40.750,30 EUR, merma 480,24 EUR, 18.756 raciones, 15 platos, 53 ingredientes y 110 escandallos. Histórico 01/01/2025–09/12/2026.
+5. En planificador probar 17–20/12/2026, margen 0%, stock importado: 256,52 EUR. Comparar simulación stock cero sin modificar inventario. Si se hacen ajustes, este importe puede cambiar.
+6. `exports/prevalidacion/prevision_demanda.csv` contiene las 2.809 previsiones (53 fechas × 53 ingredientes) del 10/12/2026–31/01/2027. `validacion_integracion.json` registra comprobaciones, hashes y validación temporal. Compartir con BI como prevalidación, no ETL ejecutado. La exportación del planificador usa el mismo motor. Si se modifica el conjunto de datos, volver a generar la previsión.
+
+Los CSV de ejemplo se conservan exclusivamente como fixtures de pruebas y para la opción explícita Restaurar ejemplo; no participan en el histórico activo. No pulsar Restaurar ejemplo durante la defensa. La portada comercial consulta la API de la base activa y muestra una simulación, no valores fijos. No se altera el diseño CSS ni la lógica de previsión.
+
+Los CSV de prevalidación, exportaciones, `.venv` y SQLite no se versionan por defecto; compartirlos por Drive. El script está limitado intencionadamente a esta entrega (recuentos y totales comprobados). Para las futuras salidas de Spoon, conservar una nueva copia e importar los nueve CSV con el importador web seleccionando Definitivos sintéticos una vez ejecutado y validado el ETL; no usar este script de prevalidación para una entrega distinta.
+
+Para restaurar la base anterior, detener Flask y usar la copia exacta indicada por el script. Mantener también una copia de la base nueva si se desea conservarla. No sustituir SQLite mientras esté en uso.
