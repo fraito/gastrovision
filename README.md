@@ -132,3 +132,9 @@ Los CSV de ejemplo se conservan exclusivamente como fixtures de pruebas y para l
 Los CSV de prevalidación, exportaciones, `.venv` y SQLite no se versionan por defecto; compartirlos por Drive. El script está limitado intencionadamente a esta entrega (recuentos y totales comprobados). Para las futuras salidas de Spoon, conservar una nueva copia e importar los nueve CSV con el importador web seleccionando Definitivos sintéticos una vez ejecutado y validado el ETL; no usar este script de prevalidación para una entrega distinta.
 
 Para restaurar la base anterior, detener Flask y usar la copia exacta indicada por el script. Mantener también una copia de la base nueva si se desea conservarla. No sustituir SQLite mientras esté en uso.
+
+## v0.5 — identidad corporativa y caso La Despensa
+
+Se incorpora el logotipo aportado por el equipo (recorte del original, sin alterar su diseño), favicon, imágenes conceptuales de exterior e interior y dossier del restaurante. La Despensa es una taberna ficticia de Málaga inspirada en las antiguas posadas españolas. La portada comercial enlaza con el caso práctico y la sección Carta y recetas muestra su contexto; las tablas y contadores se alimentan de la base activa, no de la carta estática del dossier. Los recursos están en `static/identity/` y funcionan sin internet. Se conserva la paleta operativa validada en v0.3.
+
+Actualización exclusivamente de frontend y recursos: no modifica SQLite, importador, motor predictivo, exportaciones ni dependencias. Extraer sobre v0.4, arrancar `python app.py` y recargar con Ctrl+F5. Comprobar `/` y `/app?page=catalog`. El origen de los datos sigue siendo prevalidación mientras no se ejecute y valide Pentaho.
