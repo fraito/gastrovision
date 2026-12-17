@@ -5,6 +5,7 @@ from flask import Flask, jsonify, request, send_file, send_from_directory
 from gastrovision.data import ROOT,SCHEMA,connect,import_files,demo_files,metadata,inventory,adjust_stock
 from gastrovision.forecast import Forecast,csv_bytes
 from gastrovision.analytics import analytics,catalog
+from gastrovision.reporting import validation_report, validation_csv, build_bi_package
 
 PREVISION_HEADERS=['fecha','id_ingrediente','demanda_prevista']
 
@@ -44,7 +45,15 @@ def create_app(db_path=None):
     def plan():
         return jsonify(with_db(lambda db:Forecast(db).plan(request.args.get('inicio',''),request.args.get('fin',''),request.args.get('margen',0),request.args.get('escenario','stock'))))
     @app.get('/api/validation')
-    def validation(): return jsonify(with_db(lambda db:Forecast(db).backtest()))
+    def validation(): return jsonify(with_db(lambda db:validation_report(Forecast(db))))
+    @app.get('/api/export/validation')
+    def export_validation():
+        result=with_db(lambda db:validation_csv(validation_report(Forecast(db))))
+        return send_file(io.BytesIO(result),mimetype='text/csv',as_attachment=True,download_name='validacion_prevision.csv')
+    @app.get('/api/export/bi')
+    def export_bi():
+        result,manifest=with_db(build_bi_package)
+        return send_file(io.BytesIO(result),mimetype='application/zip',as_attachment=True,download_name='GastroVision_PowerBI_'+manifest['origen']+'.zip')
     @app.get('/api/export/forecast')
     def export_forecast():
         result=with_db(lambda db:Forecast(db).plan(request.args.get('inicio',''),request.args.get('fin',''),0))

@@ -138,3 +138,13 @@ Para restaurar la base anterior, detener Flask y usar la copia exacta indicada p
 Se incorpora el logotipo aportado por el equipo (recorte del original, sin alterar su diseño), favicon, imágenes conceptuales de exterior e interior y dossier del restaurante. La Despensa es una taberna ficticia de Málaga inspirada en las antiguas posadas españolas. La portada comercial enlaza con el caso práctico y la sección Carta y recetas muestra su contexto; las tablas y contadores se alimentan de la base activa, no de la carta estática del dossier. Los recursos están en `static/identity/` y funcionan sin internet. Se conserva la paleta operativa validada en v0.3.
 
 Actualización exclusivamente de frontend y recursos: no modifica SQLite, importador, motor predictivo, exportaciones ni dependencias. Extraer sobre v0.4, arrancar `python app.py` y recargar con Ctrl+F5. Comprobar `/` y `/app?page=catalog`. El origen de los datos sigue siendo prevalidación mientras no se ejecute y valide Pentaho.
+
+## MVP v0.6 — Previsión e informes / Power BI
+
+En **Previsión e informes**, la aplicación muestra el tramo temporal reservado y los errores por ingrediente. MAE se mantiene en su unidad original; WAPE = suma de errores absolutos / suma del consumo real × 100, sin valor si el denominador es cero. El modelo, las previsiones y las recomendaciones no cambian. Las métricas se calculan sobre datos sintéticos, no acreditan precisión real ni ahorros.
+
+**Descargar paquete Power BI** (`/api/export/bi`) genera un ZIP de la base activa en una transacción de lectura: nueve CSV con las cabeceras del contrato, `prevision_demanda.csv` para todo el horizonte, `validacion_prevision.csv` auxiliar, `manifiesto.json` con procedencia, periodos, recuentos y SHA-256, y `LEEME.txt`. El inventario exportado es el original importado (no el stock ajustado). No es una nueva ejecución de Pentaho. Se mantiene la exportación de intervalos desde el planificador y se añaden descargas completas y de validación. Los CSV auxiliares no modifican el contrato.
+
+Descomprimir el paquete en una carpeta compartida de Drive por versión; Power BI Desktop debe importar o actualizar los CSV manualmente (UTF-8, delimitador `;`, decimal `.`). No se incluye PBIX ni actualización automática. Si el origen es prevalidación, conservar la etiqueta hasta que las salidas reales de Spoon estén verificadas. Después de importar las salidas definitivas, descargar nuevamente el paquete.
+
+Instalación: detener Flask, aplicar el ZIP de actualización en la raíz y ejecutar `python app.py`. No migrar SQLite otra vez. Pruebas: `python -m unittest discover -s tests -v`. Commit: `feat: add forecast validation and Power BI export package`.
